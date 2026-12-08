@@ -12,14 +12,14 @@ export const shareCards = {
     position: "center 30%",
     kicker: "World jazz",
     line: "Drummer, composer and arranger",
-    alt: "Udi Shlomo, jazz drummer, composer and arranger, standing between two cymbals",
+    alt: "Udi Shlomo, drummer, composer and arranger, standing between two cymbals",
   },
   about: {
     photo: "hero-udi-wide.webp",
     position: "center 30%",
     kicker: "Biography",
-    line: "From Kibbutz Nahshon to Trondheim",
-    alt: "Udi Shlomo, jazz drummer, composer and arranger, standing between two cymbals",
+    line: "From Kibbutz Nachshon to Trondheim",
+    alt: "Udi Shlomo, drummer, composer and arranger, standing between two cymbals",
   },
   music: {
     photo: "ostrava-live.webp",
@@ -40,14 +40,14 @@ export const shareCards = {
     position: "center 30%",
     kicker: "Booking",
     line: "Concerts, recordings and press",
-    alt: "Udi Shlomo, jazz drummer, composer and arranger, standing between two cymbals",
+    alt: "Udi Shlomo, drummer, composer and arranger, standing between two cymbals",
   },
   epk: {
     photo: "hero-udi-wide.webp",
     position: "center 30%",
     kicker: "Press kit",
     line: "Biography, reviews and live video",
-    alt: "Udi Shlomo, jazz drummer, composer and arranger, standing between two cymbals",
+    alt: "Udi Shlomo, drummer, composer and arranger, standing between two cymbals",
   },
 } as const;
 
