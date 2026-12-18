@@ -1,7 +1,5 @@
 "use client";
 
-import Image from "next/image";
-import { assetPath } from "@/lib/asset-path";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
@@ -81,15 +79,11 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 bg-black/85 backdrop-blur-md">
       <div className="shell flex h-[4.5rem] items-center justify-between gap-6">
-        <Link href="/" className="shrink-0 active:scale-[0.97] transition-transform duration-150">
-          <Image
-            src={assetPath("/images/logo.png")}
-            alt="Udi Shlomo"
-            width={188}
-            height={40}
-            priority
-            className="h-10 w-auto"
-          />
+        <Link
+          href="/"
+          className="shrink-0 font-sans text-[1.75rem] leading-none font-normal tracking-normal text-white active:scale-[0.97] transition-transform duration-150"
+        >
+          Udi Shlomo
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex">
