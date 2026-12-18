@@ -18,6 +18,8 @@ export type FacebookPost = {
   image: string | null;
   width: number;
   height: number;
+  /** Absolute Facebook video or reel URL, playable through the video embed plugin. */
+  video: string | null;
 };
 
 function pluginUrl() {
@@ -101,8 +103,9 @@ function postText(block: string) {
   const start = block.indexOf('data-testid="post_message"');
   if (start < 0) return "";
   const open = block.indexOf(">", start);
-  const end = block.indexOf("_3x-2", open);
-  const chunk = block.slice(open + 1, end > open ? end : open + 2500);
+  // Text ends at the attachment (_3x-2) or, for reels without one, at the like/share bar.
+  const ends = ["_3x-2", "uiGrid"].map((marker) => block.indexOf(marker, open)).filter((i) => i > open);
+  const chunk = block.slice(open + 1, ends.length ? Math.min(...ends) : open + 2500);
   const plain = chunk
     .replace(/<span class="text_exposed_hide">\.\.\.<\/span>/g, "")
     .replace(/<a class="see_more_link"[\s\S]*?<\/a>/g, "")
@@ -157,21 +160,28 @@ async function saveImage(url: string) {
   }
 }
 
+function absolute(href: string) {
+  const url = new URL(href.replace(/&amp;/g, "&"), "https://www.facebook.com/");
+  url.search = "";
+  return url.href;
+}
+
 export async function loadFacebookPosts(): Promise<FacebookPost[]> {
   try {
     const html = await feedHtml();
-    const slug = new URL(facebookPage.href).pathname.split("/").filter(Boolean)[0];
-    const ids = [
-      ...new Set([...html.matchAll(new RegExp(`/${slug}/posts/(pfbid[A-Za-z0-9]+)`, "g"))].map((match) => match[1])),
-    ].slice(0, 4);
+    // Each timeline story sits in its own wrapper. Reel stories link to /reel/ rather
+    // than /posts/, so split on the wrapper instead of on post permalinks.
+    const stories = html.split("userContentWrapper").slice(1);
     const posts: FacebookPost[] = [];
     const saved = new Map<string, Awaited<ReturnType<typeof saveImage>>>();
-    for (const [index, id] of ids.entries()) {
-      const start = html.indexOf(id);
-      const next = ids[index + 1] ? html.indexOf(ids[index + 1], start + id.length) : html.length;
-      const block = html.slice(start, next);
-      const unix = Number(block.match(/data-utime="(\d+)"/)?.[1]);
-      if (!unix) continue;
+    for (const block of stories) {
+      if (posts.length === 4) break;
+      // The story's own permalink wraps its timestamp; a shared post's comes later.
+      const permalink = block.match(/<a href="([^"]+)"[^>]*>\s*<abbr data-utime="(\d+)"/);
+      if (!permalink) continue;
+      const href = absolute(permalink[1]);
+      const unix = Number(permalink[2]);
+      const video = block.match(/href="([^"?]*\/(?:reel|videos)\/\d+\/?)/)?.[1];
       const text = postText(block);
       const imageUrl = [...block.matchAll(/<img[^>]+src="([^"]+)"/g)]
         .map((match) => match[1].replace(/&amp;/g, "&"))
@@ -181,17 +191,19 @@ export async function loadFacebookPosts(): Promise<FacebookPost[]> {
         image = await saveImage(imageUrl);
         saved.set(imageUrl, image);
       }
+      if (!text && !image && !video) continue;
       posts.push({
-        id,
-        href: `https://www.facebook.com/${slug}/posts/${id}`,
+        id: href,
+        href,
         ...posted(unix),
         text,
         image: image?.src ?? null,
         width: image?.width ?? 0,
         height: image?.height ?? 0,
+        video: video ? absolute(video) : null,
       });
     }
-    return posts.filter((post) => post.text || post.image);
+    return posts;
   } catch {
     return [];
   }

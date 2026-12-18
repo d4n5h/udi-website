@@ -1,16 +1,49 @@
 import Image from "next/image";
 import { facebookPage } from "@/data/site-content";
 import { loadFacebookPosts, type FacebookPost } from "@/lib/facebook";
+import { FacebookVideo } from "@/components/media/facebook-video";
 
 const open = { target: "_blank", rel: "noopener noreferrer" } as const;
 
+const sizes = "(min-width: 1024px) 22vw, 85vw";
+const card = "post-card flex w-[85%] shrink-0 snap-start flex-col border border-border bg-card text-foreground no-underline lg:w-full";
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+
 function PostCard({ post }: { post: FacebookPost }) {
+  if (post.video) {
+    // A video player cannot sit inside a link, so only the header and text link out.
+    return (
+      <div className={card}>
+        <a href={post.href} {...open} className={`flex flex-col pb-4 text-foreground no-underline ${focus}`}>
+          <PostBody post={post} />
+        </a>
+        <FacebookVideo href={post.video} width={post.width} height={post.height} />
+      </div>
+    );
+  }
+
   return (
-    <a
-      href={post.href}
-      {...open}
-      className={`post-card flex w-[85%] shrink-0 snap-start flex-col border border-border bg-card text-foreground no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:w-full ${post.image ? "" : "pb-4"}`}
-    >
+    <a href={post.href} {...open} className={`${card} ${focus} ${post.image ? "" : "pb-4"}`}>
+      <PostBody post={post} />
+      {post.image ? (
+        <span className="mt-auto block overflow-hidden pt-4">
+          <Image
+            src={post.image}
+            alt=""
+            width={post.width}
+            height={post.height}
+            sizes={sizes}
+            className="h-auto w-full"
+          />
+        </span>
+      ) : null}
+    </a>
+  );
+}
+
+function PostBody({ post }: { post: FacebookPost }) {
+  return (
+    <>
       <span className="flex items-center gap-3 px-4 pt-4">
         <svg viewBox="0 0 24 24" className="size-5 shrink-0" aria-hidden="true">
           <path
@@ -30,19 +63,7 @@ function PostCard({ post }: { post: FacebookPost }) {
           {post.text}
         </span>
       ) : null}
-      {post.image ? (
-        <span className="mt-auto block overflow-hidden pt-4">
-          <Image
-            src={post.image}
-            alt=""
-            width={post.width}
-            height={post.height}
-            sizes="(min-width: 1024px) 22vw, 85vw"
-            className="h-auto w-full"
-          />
-        </span>
-      ) : null}
-    </a>
+    </>
   );
 }
 
